@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feliz Cumpleaños Vic ✦</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Fondo galáctico animado -->
+    <div class="void-atmosphere" aria-hidden="true"></div>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+
+    <!-- Control de música global (visible desde el inicio) -->
+    <div
+      id="audio-control-pill"
+      class="audio-control-pill is-hidden"
+      role="group"
+      aria-label="Control de música de fondo"
+    >
+      <button
+        id="music-toggle-btn"
+        class="audio-toggle-btn"
+        type="button"
+        aria-pressed="false"
+        title="Reproducir o pausar música"
+      >
+        <span id="music-icon" class="music-bars" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span id="music-label">Música</span>
+      </button>
+
+      <div class="volume-slider-wrap">
+        <input
+          id="music-volume"
+          class="volume-slider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.45"
+          aria-label="Volumen de la música"
+        />
+        <span id="music-volume-pct" class="volume-pct">45%</span>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PORTADA DE ENTRADA (Desbloquea el audio al 100% en cualquier navegador)
+    ===================================================================== -->
+    <section id="entry-veil" class="entry-veil" aria-label="Abrir regalo">
+      <div class="entry-veil-inner">
+        <p class="entry-eyebrow">✦ Para Vic</p>
+        <button id="open-gift-btn" class="celestial-btn entry-btn" type="button">
+          <span class="btn-star" aria-hidden="true">✦</span>
+          <span>Abrir regalo</span>
+        </button>
+        <p class="entry-hint">Activa el sonido para una mejor experiencia</p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SUBPANTALLA INICIAL (Mensaje de bienvenida + Imagen + Botón)
+    ===================================================================== -->
+    <section
+      id="intro-screen"
+      class="intro-screen is-waiting"
+      aria-label="Mensaje de bienvenida"
+      aria-hidden="true"
+    >
+      <div class="intro-scroll-wrap">
+        <article class="glass-panel intro-card">
+          <span id="intro-badge" class="celestial-badge">✦ Para Vic</span>
+          <h1 id="intro-title" class="serif-title intro-title">
+            Feliz Cumpleaños
+          </h1>
+
+          <div id="intro-message" class="intro-message"></div>
+
+          <figure id="intro-figure" class="intro-figure">
+            <img
+              id="intro-image"
+              src=""
+              alt="Imagen de bienvenida"
+              loading="eager"
+            />
+          </figure>
+
+          <div class="intro-actions">
+            <button id="enter-btn" class="celestial-btn" type="button">
+              <span class="btn-star" aria-hidden="true">✦</span>
+              <span id="enter-btn-text">Continuar</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PANTALLA PRINCIPAL (Solo cajitas + controles discretos)
+    ===================================================================== -->
+    <main
+      id="universe-screen"
+      class="universe-screen is-hidden"
+      aria-hidden="true"
+    >
+      <!-- Controles discretos superiores -->
+      <nav class="top-controls" aria-label="Controles">
+        <button
+          id="reopen-intro-btn"
+          class="icon-pill"
+          type="button"
+          title="Volver a leer el mensaje inicial"
+        >
+          <span aria-hidden="true">✦</span>
+          <span>Mensaje inicial</span>
+        </button>
+      </nav>
+
+      <div class="grid-stage">
+        <section
+          id="memories-grid"
+          class="memories-grid"
+          aria-label="Cajitas de recuerdos"
+        ></section>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         MODAL DE RECUERDO INDIVIDUAL
+    ===================================================================== -->
+    <div
+      id="memory-modal"
+      class="modal-backdrop is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mensaje de cumpleaños"
+      aria-hidden="true"
+    >
+      <div class="glass-panel modal-card">
+        <button
+          id="modal-close-btn"
+          class="modal-close"
+          type="button"
+          aria-label="Cerrar recuerdo"
+        >
+          ✕
+        </button>
+
+        <div class="modal-ornament" aria-hidden="true">✦</div>
+
+        <div id="modal-message" class="modal-message"></div>
+
+        <figure id="modal-figure" class="modal-figure is-hidden">
+          <img id="modal-image" src="" alt="Foto del recuerdo" />
+        </figure>
+
+        <div id="modal-video-wrap" class="modal-video-wrap is-hidden">
+          <video
+            id="modal-video"
+            class="modal-video"
+            controls
+            playsinline
+            preload="metadata"
+          ></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         OVERLAY PANTALLA COMPLETA PARA EL SCREAMER (VIDEO PRECARGADO)
+    ===================================================================== -->
+    <div
+      id="screamer-overlay"
+      class="screamer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sorpresa especial"
+      aria-hidden="true"
+    >
+      <video
+        id="screamer-video"
+        class="screamer-video"
+        playsinline
+        preload="auto"
+      ></video>
+
+      <!-- Vista previa temporal solo si fallara la carga del video -->
+      <div id="screamer-fallback" class="screamer-fallback is-hidden">
+        <img
+          id="screamer-fallback-img"
+          class="screamer-fallback-img"
+          src=""
+          alt="Sorpresa"
+        />
+      </div>
+
+      <button
+        id="screamer-close-btn"
+        class="screamer-close is-hidden"
+        type="button"
+        aria-label="Cerrar"
+      >
+        Cerrar ✕
+      </button>
+    </div>
+
+    <!-- Notificación discreta (toast) -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Audio ambiental (bucle infinito, inicia al abrir el regalo) -->
+    <audio id="bg-audio" loop preload="auto"></audio>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
