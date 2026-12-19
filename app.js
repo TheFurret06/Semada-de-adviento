@@ -129,8 +129,18 @@
 
     const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
 
-    // YouTube watch / youtu.be / shorts
+    // YouTube watch / playlist / shorts / youtu.be
     if (host === "youtube.com" || host === "m.youtube.com") {
+      if (parsed.pathname === "/playlist") {
+        const listId = parsed.searchParams.get("list");
+        if (listId) {
+          return {
+            type: "youtube",
+            src: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&playsinline=1&rel=0`,
+          };
+        }
+      }
+
       const v = parsed.searchParams.get("v");
       if (v) {
         return {
@@ -472,7 +482,7 @@
     if (isStar) {
       modalGiftImg.classList.add("is-hidden");
       modalStarOrnament.classList.remove("is-hidden");
-      reasonHeading.textContent = "Mensaje de la estrella";
+      reasonHeading.textContent = "¿Por qué este álbum?";
     } else {
       modalStarOrnament.classList.add("is-hidden");
       modalGiftImg.src =

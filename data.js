@@ -82,6 +82,26 @@ window.CHRISTMAS_CONFIG = {
       songLinkLabel: "Abrir canción en YouTube",
       reason: `Y como es Navidad y creo que ese es el tema principal, tocaba mínimamente una canción navideña también. Y aunque ya te había dedicado una y este álbum me parece muy bonito, te quiero dedicar esta en específico. Y aunque casi nunca tuve la oportunidad de dedicarte sus canciones, o ya fue muy en el pasado, las canciones navideñas nunca tuve esa oportunidad de dedicárselas a alguien. Y esta va especialmente para ti. Los dos sabemos que nuestros países son lugares muy contados en los que nieva. Bueno, aquí directamente en Guatemala no nieva mucho y allá creo que hay uno que otro estado donde está nevando y no debería, ya deberíamos preocuparnos por eso. Pero claramente podemos decir que no es un ambiente 100% navideño. Lo único que destaca de este tiempo es el frío. Y quitando que a veces hace un sol tremendo y parece que la calle está hecha para asar huevos o cualquier comida que quieras hacer, lo que me hace recordar a la Navidad es tu calmado e increíble corazón. Esa parte cómoda y esa parte calentita de lo que es tu ser me hace querer seguir disfrutando de la Navidad. Y no importa el clima, no importa cómo estén los demás, no importa cómo es el ambiente, la única parte que necesito de esta experiencia eres tú. Tú me haces también recordar mucho la Navidad por el cariño y la alegría y lo que sientes al llegar a esta época.`,
     },
+    {
+      label: "Cuarto regalo",
+      image: "assets/images/christmas/gift-svgrepo1.svg",
+      songTitle: "AFRODISIACO",
+      artist: "IDEL",
+      audioSrc: "",
+      songUrl: "https://youtu.be/qlpwF3W7xhw?si=e3WhBvuDwXNerati",
+      songLinkLabel: "Abrir canción en YouTube",
+      reason: `Y como también he dedicado de música vieja, he encontrado música nueva. Y como tal, esta me pareció muy bonita porque no es que sea un género que escuchemos tanto los dos, o bueno, no sé tú qué tanto, yo por lo menos no la escucho tan a menudo, pero es algo que me gusta mucho. Y quiero recalcar la parte que dice "No creo en la casualidad, no te busqué, pero fue bueno encontrarte", porque sí. Yo siempre pienso que al fin y al cabo las personas estamos destinadas a lo que es encontrarse en la vida, tú también, es algo que compartimos, pero esa parte es como que bastante personal. Además que las canciones en español es algo que me gustan, entonces creo que amarrar ese recuerdo contigo va a ser algo muy bonito,  te dedico esta, y espero la disfrutes.`,
+    },
+    {
+      label: "Quinto regalo",
+      image: "assets/images/christmas/gift-svgrepo3.svg",
+      songTitle: "Tus Ojos",
+      artist: "Beto Cardenas",
+      audioSrc: "",
+      songUrl: "https://youtu.be/C4tBsTWesQY?si=eiT0dxmTsdvkvuhT",
+      songLinkLabel: "Abrir canción en YouTube",
+      reason: `Y como última canción te dedico Tus Ojos. Esa también la descubrí yo, aunque es algo famosa, o por lo menos así va a decir el cantante de gritos de YouTube. Siento que es muy bonita, es muy hermosa, es muy preciosa y prácticamente describe lo que siento yo al verte, lo que me curas con tu risa y lo que mis ojos alcanzan a apreciar de tu persona. Que no importa si fuera en cualquier idioma, yo estaría ahí para expresar los sentimientos que hace que mi cerebro provoque y cómo haces que mi alma, mi ser y mi cuerpo reaccionen a lo que es tu ser. Para que la escuches cuando quieras un momento tranquila y si quieres pensar en mí o simplemente recordarte que por lo menos en este mundo hay una persona que se preocupa por ti y te mira de esta manera.`,
+    },
   ],
 
   // --------------------------------------------------------------------------
@@ -91,13 +111,12 @@ window.CHRISTMAS_CONFIG = {
     label: "Estrella del árbol",
     lockedHint: "Abre todos los regalos primero para desbloquear la estrella",
     unlockedTag: "✦ Estrella",
-    songTitle: "Último detalle",
-    artist: "",
+    songTitle: "LOVELY!!!",
+    artist: "Álbum completo",
     audioSrc: "",
-    songUrl: "",
-    songLinkLabel: "Abrir enlace",
-    reason: `¡Abriste todos los regalos!
-
-Este espacio queda listo para el mensaje o sorpresa final de la estrella cuando me compartas los detalles.`,
+    songUrl:
+      "https://youtube.com/playlist?list=OLAK5uy_kErf1BfjPY3B9qszIA7H2xuPLNetDESpU&si=9SH-OwcmgMS0ap9Q",
+    songLinkLabel: "Abrir álbum en YouTube",
+    reason: `Había dicho como último regalo pero no como ultima cancion :D, así que, como la cereza del pastel o, en este caso, la estrella de tu arbolito, te dedico todo este álbum. Hay canciones que ya te he dedicado antes, hay partes de ciertas canciones que también te he dado, pero creo que es el momento correcto y adecuado de dedicarte lo que es el álbum entero. De un artista que a principios de año no conocía, pero se fue ganando mi corazón ya que todas sus canciones gritan mi personalidad y este álbum grita tu personalidad, lo que siento por ti, lo que me haces recordar, lo que me haces sentir y sobre todo lo que me haces vivir, que creo que es lo más importante. Disfrútatelo, gósatelo y aprécialo porque de verdad que es algo muy especial que te quiero dar justamente y exactamente a ti. Espero te haya gustado este mini regalo de Navidad y veremos qué te doy la otra semana. Te quiero, te adoro, te amo y recuerda que vales mil.`,
   },
 };
