@@ -56,6 +56,18 @@ body.no-scroll {
   overflow: hidden;
 }
 
+.bg-yt-host {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0.001;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
 /* ============================================================================
    ATMÓSFERA INVERNAL Y NIEVE EN CANVAS
    ============================================================================ */

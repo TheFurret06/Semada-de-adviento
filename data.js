@@ -41,10 +41,13 @@ window.CHRISTMAS_CONFIG = {
 
   // --------------------------------------------------------------------------
   // 4. MÚSICA DE FONDO (Se pausa al abrir un regalo y vuelve al cerrarlo)
+  //    Puedes usar youtubeUrl o un archivo local en src (ej. "assets/audio/bg-music.mp3")
   // --------------------------------------------------------------------------
   backgroundMusic: {
     enabled: true,
-    src: "assets/audio/bg-music.mp3",
+    title: "Diamond Dust Zone (Act 1)",
+    youtubeUrl: "https://youtu.be/b3YQdGDQYHc?si=4R0qlvRjUcC-xBKz",
+    src: "",
     volume: 0.35,
   },
 
