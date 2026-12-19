@@ -81,6 +81,7 @@
   let bgYtPlayer = null;
   let bgYtReady = false;
   let bgYtPlaying = false;
+  let bgYtAudible = false;
   let bgYtPendingPlay = false;
   let starUnlockedNotified = false;
   let isSeeking = false;
@@ -274,7 +275,13 @@
       const bgLabel =
         (config.backgroundMusic && config.backgroundMusic.title) ||
         "Música de fondo";
-      nowPlayingTitle.textContent = isPlaying ? bgLabel : "Pausada";
+      if (isPlaying) {
+        nowPlayingTitle.textContent = bgLabel;
+      } else {
+        nowPlayingTitle.textContent = bgPausedByUser
+          ? "Pausada"
+          : "Toca para activar música";
+      }
       nowPlayingPill.classList.remove("is-hidden");
     } else {
       nowPlayingPill.classList.add("is-hidden");
@@ -293,8 +300,22 @@
     currentMode = "bg-audio";
     if (bgMode === "yt") {
       if (bgYtPlayer && bgYtReady) {
-        bgYtPlayer.setVolume(Math.round(bgAudio.volume * 100));
-        bgYtPlayer.playVideo();
+        if (!bgYtAudible) {
+          try {
+            bgYtPlayer.seekTo(0, true);
+          } catch {
+            // Ignorar si aún no se puede posicionar
+          }
+        }
+        try {
+          bgYtPlayer.unMute();
+          bgYtPlayer.setVolume(Math.round(bgAudio.volume * 100));
+          bgYtPlayer.playVideo();
+          bgYtAudible = true;
+          bgYtPendingPlay = false;
+        } catch {
+          bgYtPendingPlay = true;
+        }
       } else {
         bgYtPendingPlay = true;
       }
@@ -337,7 +358,8 @@
       if (!window.YT || !window.YT.Player || bgYtPlayer) return;
 
       const playerVars = {
-        autoplay: 0,
+        autoplay: 1,
+        mute: 1,
         controls: 0,
         disablekb: 1,
         fs: 0,
@@ -365,18 +387,43 @@
               giftModal.classList.contains("is-hidden")
             ) {
               bgYtPendingPlay = false;
+              try {
+                event.target.seekTo(0, true);
+                event.target.unMute();
+                event.target.setVolume(Math.round(bgAudio.volume * 100));
+                event.target.playVideo();
+                bgYtAudible = true;
+              } catch {
+                event.target.mute();
+                event.target.playVideo();
+              }
+            } else {
+              // Pre-calentar el flujo en silencio para desbloqueo instantáneo al primer toque en móvil
+              event.target.mute();
               event.target.playVideo();
             }
           },
           onStateChange: (event) => {
             if (!window.YT || !window.YT.PlayerState) return;
             const state = event.data;
-            if (
-              state === window.YT.PlayerState.PLAYING ||
-              state === window.YT.PlayerState.BUFFERING
-            ) {
-              bgYtPlaying = true;
+            const muted =
+              typeof event.target.isMuted === "function"
+                ? event.target.isMuted()
+                : !bgYtAudible;
+
+            if (state === window.YT.PlayerState.PLAYING) {
+              if (!muted) {
+                bgYtPlaying = true;
+                bgYtAudible = true;
+              } else {
+                bgYtPlaying = false;
+              }
               updatePlaybackUI();
+            } else if (state === window.YT.PlayerState.BUFFERING) {
+              if (!muted) {
+                bgYtPlaying = true;
+                updatePlaybackUI();
+              }
             } else if (state === window.YT.PlayerState.PAUSED) {
               bgYtPlaying = false;
               updatePlaybackUI();
@@ -384,6 +431,7 @@
               bgYtPlaying = false;
               if (
                 !bgPausedByUser &&
+                bgYtAudible &&
                 giftModal.classList.contains("is-hidden")
               ) {
                 event.target.playVideo();
@@ -779,19 +827,30 @@
     setTimeout(() => {
       giftModal.classList.add("is-hidden");
 
-      // Reanudar música de fondo si no hay un audio de regalo sonando
-      if (currentMode !== "gift-audio" || giftAudio.paused || giftAudio.ended) {
-        tryStartBgMusic();
-      } else {
-        updatePlaybackUI();
-      }
-
       // Notificar una sola vez al desbloquear la estrella
       if (isStarUnlocked() && !starUnlockedNotified && gifts.length > 0) {
         starUnlockedNotified = true;
         showToast("✦ ¡Ya puedes abrir la estrella en la punta del árbol!", 4400);
       }
     }, 260);
+
+    // Reanudar música de fondo sincrónicamente dentro del gesto de cierre (clave en móvil)
+    if (wasEmbed || currentMode !== "gift-audio" || giftAudio.paused || giftAudio.ended) {
+      if (bgAvailable && !bgPausedByUser) {
+        currentMode = "bg-audio";
+        if (bgMode === "yt" && bgYtPlayer && bgYtReady) {
+          bgYtPlayer.unMute();
+          bgYtPlayer.setVolume(Math.round(bgAudio.volume * 100));
+          bgYtPlayer.playVideo();
+          bgYtAudible = true;
+          updatePlaybackUI();
+        } else if (bgMode === "audio") {
+          bgAudio.play().then(() => updatePlaybackUI()).catch(() => updatePlaybackUI());
+        }
+      }
+    } else {
+      updatePlaybackUI();
+    }
   }
 
   modalCloseBtn.addEventListener("click", closeGiftModal);
@@ -819,7 +878,7 @@
           bgYtPlayer.pauseVideo();
         } else {
           bgPausedByUser = false;
-          bgYtPlayer.playVideo();
+          tryStartBgMusic();
         }
         return;
       }
@@ -854,6 +913,25 @@
 
   modalPlayBtn.addEventListener("click", toggleCurrentAudio);
   globalPlayBtn.addEventListener("click", toggleCurrentAudio);
+
+  // Reintento automático en el siguiente toque si en móvil aún estaba cargando YouTube
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (globalPlayBtn.contains(event.target)) return;
+      if (
+        bgMode === "yt" &&
+        bgYtReady &&
+        !bgYtPlaying &&
+        !bgPausedByUser &&
+        currentMode === "bg-audio" &&
+        giftModal.classList.contains("is-hidden")
+      ) {
+        tryStartBgMusic();
+      }
+    },
+    { passive: true }
+  );
 
   audioVolumeSlider.addEventListener("input", () => {
     const val = parseFloat(audioVolumeSlider.value);
