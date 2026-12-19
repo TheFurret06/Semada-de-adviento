@@ -1,69 +1,58 @@
-# Página Galáctica de Cumpleaños ✦
+# Arbolito Interactivo de Navidad ❄
 
-Página estática con temática de vacío espacial minimalista y estrellas animadas, lista para alojar en **GitHub Pages** sin compilación ni dependencias externas.
+Página estática navideña adaptada para **celular y PC**, con efecto de nieve, mensaje inicial y un arbolito de Navidad con regalos interactivos. Al tocar cada regalo se reproduce su canción, se muestra el enlace directo y un texto editable con el porqué.
+
+Lista para alojar en **GitHub Pages** sin compilación ni dependencias externas.
 
 ## Estructura del proyecto
 
 ```text
 .
 ├── index.html                   # Estructura principal de la página
-├── styles.css                   # Diseño galáctico (glassmorphism y animaciones)
-├── app.js                       # Estrellas en canvas, modales, candado y video
+├── styles.css                   # Diseño invernal nocturno y responsivo
+├── app.js                       # Efecto de nieve, transiciones y reproductor
 ├── data.js                      # ★ ARCHIVO PRINCIPAL PARA EDITAR CONTENIDO ★
 └── assets/
-    ├── images/
-    │   └── intro-placeholder.jpg  # Imagen actual de prueba en la pantalla inicial
-    ├── audio/
-    │   └── bg-music.mp3           # (Pendiente) Música ambiental de fondo
-    └── video/
-        └── screamer.mp4           # (Pendiente) Video del screamer con audio
+    ├── audio/                   # Coloca aquí tus archivos .mp3/.ogg de cada canción
+    └── images/
+        └── christmas/           # Assets gratuitos descargados para el árbol y regalos
 ```
 
-## Cómo personalizar el contenido
+## Cómo personalizar el contenido (`data.js`)
 
-Casi todo se cambia desde **`data.js`**:
+Todo el contenido editable está en **`data.js`** dentro de `window.CHRISTMAS_CONFIG`:
 
-1. **Mensaje inicial y textos generales**:
-   Edita `pageTitle`, `headerTitle`, `headerSubtitle`, `headerDescription` y la sección `intro` (`title`, `message`, `buttonText`).
-   Para separar párrafos dentro de un mensaje, usa `\n\n`.
+1. **Portada y mensaje inicial (`entry` e `intro`)**:
+   Edita `intro.badge`, `intro.title`, `intro.message` (usa `\n\n` para separar párrafos) y `intro.buttonText`. Si quieres mostrar una imagen debajo del mensaje inicial, coloca su ruta en `intro.image`.
 
-2. **Imagen de la pantalla inicial**:
-   Copia tu imagen en `assets/images/` y actualiza `intro.image` en `data.js` (o reemplaza `assets/images/intro-placeholder.jpg`).
+2. **Arbolito y regalos (`scene` y `gifts`)**:
+   - Cada objeto dentro de `gifts` representa un regalo bajo el árbol:
+     ```js
+     {
+       label: "Regalo 1",
+       image: "assets/images/christmas/gift-svgrepo1.svg",
+       songTitle: "Nombre de la canción",
+       artist: "Artista",
+       audioSrc: "assets/audio/cancion-1.mp3",
+       songUrl: "https://open.spotify.com/track/...",
+       songLinkLabel: "Escuchar en Spotify",
+       reason: "Aquí escribes el porqué elegiste esta canción.",
+     }
+     ```
+   - Si agregas `audioSrc` (por ejemplo un `.mp3` dentro de `assets/audio/`), se reproduce automáticamente al abrir el regalo con controles de pausa, progreso y volumen.
+   - Si dejas `audioSrc` vacío y pones un enlace de **Spotify** o **YouTube** en `songUrl`, la página genera automáticamente el reproductor embebido además de mostrar el botón con el enlace directo.
 
-3. **Música de fondo**:
-   Guarda tu archivo de audio como `assets/audio/bg-music.mp3` (o cambia la ruta en `backgroundMusic.src` dentro de `data.js`).
-   Comenzará automáticamente cuando la persona pulse el botón de la pantalla inicial, e incluirá un botón discreto para silenciar/activar.
-
-4. **Cajitas de recuerdos**:
-   Edita la lista `memories` en `data.js`. Puedes agregar o quitar objetos libremente:
-   ```js
-   {
-     name: "Nombre de la persona",
-     subtitle: "Apodo o detalle corto (opcional)",
-     message: "Sus palabras aquí.\n\nOtro párrafo opcional.",
-     image: "", // Opcional: "assets/images/foto.jpg"
-   }
-   ```
-
-5. **Caja especial (Screamer en video)**:
-   Guarda tu video (con audio incluido) en `assets/video/screamer.mp4` (o ajusta `screamer.videoSrc` en `data.js`).
-   - La caja especial permanece bloqueada con candado hasta que se hayan abierto **todas** las cajitas de recuerdos.
-   - Al abrirla, pausa la música de fondo, reproduce el video a pantalla completa con audio y vuelve automáticamente a las cajitas al terminar.
-   - Mientras todavía no exista el archivo `.mp4`, la caja funciona en **modo prueba** para que puedas verificar todo el flujo.
+3. **Cambiar entre los assets incluidos**:
+   En `assets/images/christmas/` ya tienes varias opciones descargadas de repositorios gratuitos (SVG Repo, Wikimedia Commons y Microsoft FluentUI Emoji):
+   - Árboles: `tree-svgrepo1.svg`, `tree-fluent.png`, `tree-wiki.svg`
+   - Regalos: `gift-svgrepo1.svg`, `gift-svgrepo3.svg`, `gift-svgrepo4.svg`, `gift-fluent.png`
 
 ## Cómo subirlo a GitHub Pages
 
-1. Crea un repositorio nuevo en GitHub (por ejemplo `cumple-amigo`).
-2. En esta carpeta, vincula tu repositorio y sube los archivos:
-   ```bash
-   git add .
-   git commit -m "Base de pagina galactica de cumpleanos"
-   git branch -M main
-   git remote add origin https://github.com/TU-USUARIO/TU-REPO.git
-   git push -u origin main
-   ```
-3. En GitHub, ve a **Settings → Pages**.
-4. En **Build and deployment**, selecciona:
-   - **Source**: `Deploy from a branch`
-   - **Branch**: `main` y carpeta `/ (root)`
-5. Guarda y espera 1–2 minutos; GitHub te dará el enlace público listo para compartir.
+```bash
+git add .
+git commit -m "Version navidena interactiva"
+git push
+```
+
+Luego en GitHub ve a **Settings → Pages** y verifica que apunte a la rama `main` y carpeta `/ (root)`.

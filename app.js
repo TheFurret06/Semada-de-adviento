@@ -1,9 +1,9 @@
 (() => {
   "use strict";
 
-  const config = window.BIRTHDAY_CONFIG;
+  const config = window.CHRISTMAS_CONFIG;
   if (!config) {
-    console.error("No se encontró window.BIRTHDAY_CONFIG en data.js");
+    console.error("No se encontró window.CHRISTMAS_CONFIG en data.js");
     return;
   }
 
@@ -11,7 +11,10 @@
   // REFERENCIAS DOM
   // --------------------------------------------------------------------------
   const entryVeil = document.getElementById("entry-veil");
+  const entryEyebrow = document.getElementById("entry-eyebrow");
   const openGiftBtn = document.getElementById("open-gift-btn");
+  const entryBtnText = document.getElementById("entry-btn-text");
+  const entryHint = document.getElementById("entry-hint");
 
   const introScreen = document.getElementById("intro-screen");
   const introBadge = document.getElementById("intro-badge");
@@ -22,52 +25,61 @@
   const enterBtn = document.getElementById("enter-btn");
   const enterBtnText = document.getElementById("enter-btn-text");
 
-  const universeScreen = document.getElementById("universe-screen");
+  const treeScreen = document.getElementById("tree-screen");
   const reopenIntroBtn = document.getElementById("reopen-intro-btn");
-  const audioControlPill = document.getElementById("audio-control-pill");
-  const musicToggleBtn = document.getElementById("music-toggle-btn");
+  const sceneHeading = document.getElementById("scene-heading");
+  const sceneSubheading = document.getElementById("scene-subheading");
+  const treeImage = document.getElementById("tree-image");
+  const treeStarBtn = document.getElementById("tree-star-btn");
+  const treeStarBadge = document.getElementById("tree-star-badge");
+  const giftsCluster = document.getElementById("gifts-cluster");
+
+  const nowPlayingPill = document.getElementById("now-playing-pill");
+  const globalPlayBtn = document.getElementById("global-play-btn");
   const musicIcon = document.getElementById("music-icon");
-  const musicLabel = document.getElementById("music-label");
-  const musicVolumeSlider = document.getElementById("music-volume");
-  const musicVolumePct = document.getElementById("music-volume-pct");
+  const nowPlayingTitle = document.getElementById("now-playing-title");
+  const audioVolumeSlider = document.getElementById("audio-volume");
+  const audioVolumePct = document.getElementById("audio-volume-pct");
 
-  const memoriesGrid = document.getElementById("memories-grid");
-
-  const memoryModal = document.getElementById("memory-modal");
+  const giftModal = document.getElementById("gift-modal");
   const modalCloseBtn = document.getElementById("modal-close-btn");
-  const modalMessage = document.getElementById("modal-message");
-  const modalFigure = document.getElementById("modal-figure");
-  const modalImage = document.getElementById("modal-image");
-  const modalVideoWrap = document.getElementById("modal-video-wrap");
-  const modalVideo = document.getElementById("modal-video");
+  const modalGiftImg = document.getElementById("modal-gift-img");
+  const modalStarOrnament = document.getElementById("modal-star-ornament");
+  const modalGiftLabel = document.getElementById("modal-gift-label");
+  const modalSongTitle = document.getElementById("modal-song-title");
+  const modalSongArtist = document.getElementById("modal-song-artist");
 
-  const screamerOverlay = document.getElementById("screamer-overlay");
-  const screamerVideo = document.getElementById("screamer-video");
-  const screamerFallback = document.getElementById("screamer-fallback");
-  const screamerFallbackImg = document.getElementById("screamer-fallback-img");
-  const screamerCloseBtn = document.getElementById("screamer-close-btn");
+  const modalAudioPlayer = document.getElementById("modal-audio-player");
+  const modalPlayBtn = document.getElementById("modal-play-btn");
+  const modalSeek = document.getElementById("modal-seek");
+  const playerCurrentTime = document.getElementById("player-current-time");
+  const playerDuration = document.getElementById("player-duration");
 
+  const modalEmbedWrap = document.getElementById("modal-embed-wrap");
+  const modalAudioNote = document.getElementById("modal-audio-note");
+  const modalLinkWrap = document.getElementById("modal-link-wrap");
+  const modalSongLink = document.getElementById("modal-song-link");
+  const modalSongLinkText = document.getElementById("modal-song-link-text");
+  const modalSongUrlPreview = document.getElementById("modal-song-url-preview");
+  const reasonHeading = document.getElementById("reason-heading");
+  const modalReason = document.getElementById("modal-reason");
+
+  const giftAudio = document.getElementById("gift-audio");
   const bgAudio = document.getElementById("bg-audio");
   const toastEl = document.getElementById("toast");
 
   // --------------------------------------------------------------------------
   // ESTADO DE LA APLICACIÓN
   // --------------------------------------------------------------------------
-  const memories = Array.isArray(config.memories) ? config.memories : [];
+  const gifts = Array.isArray(config.gifts) ? config.gifts : [];
   const openedIndices = new Set();
-  let specialUnlockedNotified = false;
-  let audioAvailable = false;
-  let audioPausedByUser = false;
-  let lastNonZeroVolume = 0.45;
-  let screamerVideoReady = false;
-  let screamerObjectUrl = null;
-  let screamerAudioCtx = null;
-  let screamerBoostWired = false;
-  let screamerCloseTimer = null;
-  let screamerFallbackTimer = null;
+  let activeGiftIndex = -1;
+  let currentMode = "none"; // "gift-audio" | "bg-audio" | "embed" | "none"
+  let bgAvailable = false;
+  let bgPausedByUser = false;
+  let starUnlockedNotified = false;
+  let isSeeking = false;
   let toastTimer = null;
-  let specialCardEl = null;
-  let screamerHasPlayed = false;
 
   // --------------------------------------------------------------------------
   // UTILIDADES
@@ -77,14 +89,22 @@
     const paragraphs = String(text || "").split(/\n\n/);
 
     paragraphs.forEach((pText) => {
-      if (!pText) return;
+      const trimmed = pText.trim();
+      if (!trimmed) return;
       const p = document.createElement("p");
-      p.textContent = pText;
+      p.textContent = trimmed;
       container.appendChild(p);
     });
   }
 
-  function showToast(message, duration = 3200) {
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+  }
+
+  function showToast(message, duration = 3400) {
     toastEl.textContent = message;
     toastEl.classList.add("is-visible");
     clearTimeout(toastTimer);
@@ -93,236 +113,287 @@
     }, duration);
   }
 
-  function isSpecialUnlocked() {
-    return memories.length === 0 || openedIndices.size >= memories.length;
+  function isStarUnlocked() {
+    return gifts.length === 0 || openedIndices.size >= gifts.length;
   }
 
-  // --------------------------------------------------------------------------
-  // INICIALIZACIÓN DE CONTENIDO DESDE data.js
-  // --------------------------------------------------------------------------
-  function hydrateContent() {
-    document.title = config.pageTitle || "Feliz Cumpleaños ✦";
+  function getEmbedInfo(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return null;
 
-    // Pantalla inicial
-    introBadge.textContent = config.intro.badge || "✦ Para Vic";
-    introTitle.textContent = config.intro.title || "Feliz Cumpleaños";
-    renderParagraphs(introMessage, config.intro.message);
-    enterBtnText.textContent = config.intro.buttonText || "Continuar";
-
-    if (config.intro.image) {
-      introImage.src = config.intro.image;
-      introImage.alt = config.intro.imageAlt || "Imagen de bienvenida";
-      introFigure.classList.remove("is-hidden");
-    } else {
-      introFigure.classList.add("is-hidden");
+    let parsed;
+    try {
+      parsed = new URL(rawUrl.trim());
+    } catch {
+      return null;
     }
 
-    // Música ambiental (repetición continua + control de volumen)
-    if (config.backgroundMusic && config.backgroundMusic.src) {
-      const initialVol =
-        typeof config.backgroundMusic.volume === "number"
-          ? Math.max(0, Math.min(1, config.backgroundMusic.volume))
-          : 0.45;
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
 
-      lastNonZeroVolume = initialVol > 0 ? initialVol : 0.45;
-      bgAudio.src = config.backgroundMusic.src;
-      bgAudio.loop = true;
-      bgAudio.volume = initialVol;
-      syncVolumeUI(initialVol);
-      audioAvailable = true;
-
-      bgAudio.addEventListener("play", () => {
-        audioAvailable = true;
-        updateMusicButtonUI(true);
-      });
-
-      bgAudio.addEventListener("pause", () => {
-        updateMusicButtonUI(false);
-      });
-
-      bgAudio.addEventListener("error", () => {
-        audioAvailable = false;
-        audioControlPill.classList.add("is-hidden");
-      });
+    // YouTube watch / youtu.be / shorts
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      const v = parsed.searchParams.get("v");
+      if (v) {
+        return {
+          type: "youtube",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&playsinline=1&rel=0`,
+        };
+      }
+      const shortsMatch = parsed.pathname.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
+      if (shortsMatch) {
+        return {
+          type: "youtube",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(shortsMatch[1])}?autoplay=1&playsinline=1&rel=0`,
+        };
+      }
     }
 
-    // Precarga completa en segundo plano del video del screamer para reproducción instantánea
-    if (config.screamer && config.screamer.videoSrc) {
-      preloadScreamerVideoInBackground(config.screamer.videoSrc);
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace(/^\//, "").split("/")[0];
+      if (id) {
+        return {
+          type: "youtube",
+          src: `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0`,
+        };
+      }
     }
 
-    if (config.screamer && config.screamer.fallbackImage) {
-      screamerFallbackImg.src = config.screamer.fallbackImage;
+    // Spotify track / album / playlist
+    if (host === "open.spotify.com") {
+      const spMatch = parsed.pathname.match(
+        /^(?:\/intl-[a-z-]+)?\/(track|album|playlist)\/([a-zA-Z0-9]+)/
+      );
+      if (spMatch) {
+        return {
+          type: "spotify",
+          src: `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator`,
+        };
+      }
     }
 
-    renderCards();
-    updateProgressUI();
+    return null;
   }
 
-  // --------------------------------------------------------------------------
-  // RENDER DE CAJITAS (SIN NOMBRES, SOLO "¡Ábreme!") + CAJA ESPECIAL
-  // --------------------------------------------------------------------------
-  function renderCards() {
-    memoriesGrid.innerHTML = "";
-    const label = config.cardLabel || "¡Ábreme!";
-
-    memories.forEach((_memory, index) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "memory-card";
-      card.dataset.index = String(index);
-
-      card.innerHTML = `
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">✦</span>
-          <span class="card-status">Sin abrir</span>
-        </div>
-        <div class="card-body">
-          <h2 class="card-name"></h2>
-        </div>
-      `;
-
-      card.querySelector(".card-name").textContent = label;
-      card.addEventListener("click", () => openMemoryModal(index, card));
-      memoriesGrid.appendChild(card);
-    });
-
-    // Caja especial (screamer) al final
-    specialCardEl = document.createElement("button");
-    specialCardEl.type = "button";
-    specialCardEl.id = "screamer-card";
-    specialCardEl.className = "memory-card is-special is-locked";
-
-    specialCardEl.innerHTML = `
-      <div class="card-top">
-        <span class="card-icon" id="special-icon" aria-hidden="true">🔒</span>
-      </div>
-      <div class="card-body">
-        <h2 class="card-name" id="special-name"></h2>
-        <p class="card-subtitle" id="special-subtitle"></p>
-      </div>
-      <span class="card-status" id="special-status"></span>
-    `;
-
-    specialCardEl.querySelector("#special-name").textContent =
-      (config.screamer && config.screamer.name) || "Regalo Especial";
-
-    specialCardEl.addEventListener("click", handleSpecialCardClick);
-    memoriesGrid.appendChild(specialCardEl);
-  }
-
-  function updateProgressUI() {
-    if (!specialCardEl) return;
-
-    const total = memories.length;
-    const count = openedIndices.size;
-    const unlocked = isSpecialUnlocked();
-    const iconEl = specialCardEl.querySelector("#special-icon");
-    const subtitleEl = specialCardEl.querySelector("#special-subtitle");
-    const statusEl = specialCardEl.querySelector("#special-status");
-
-    if (unlocked) {
-      specialCardEl.classList.remove("is-locked");
-      specialCardEl.classList.add("is-unlocked");
-      iconEl.textContent = "✦";
-      subtitleEl.textContent =
-        (config.screamer && config.screamer.unlockedSubtitle) ||
-        "Desbloqueado ✦ Haz clic para abrir";
-      statusEl.textContent = "Desbloqueado";
-    } else {
-      specialCardEl.classList.add("is-locked");
-      specialCardEl.classList.remove("is-unlocked");
-      iconEl.textContent = "🔒";
-      subtitleEl.textContent =
-        (config.screamer && config.screamer.lockedSubtitle) ||
-        "Abre todas las cajitas primero";
-      statusEl.textContent = `${count} / ${total}`;
-    }
-  }
-
-  // --------------------------------------------------------------------------
-  // TRANSICIÓN DE SUBPANTALLA INICIAL Y MÚSICA CON VOLUMEN
-  // --------------------------------------------------------------------------
   function syncVolumeUI(vol) {
     const clamped = Math.max(0, Math.min(1, vol));
-    musicVolumeSlider.value = String(clamped);
-    musicVolumePct.textContent = `${Math.round(clamped * 100)}%`;
+    audioVolumeSlider.value = String(clamped);
+    audioVolumePct.textContent = `${Math.round(clamped * 100)}%`;
   }
 
-  function updateMusicButtonUI(isPlaying) {
-    const effectivelyPlaying = isPlaying && bgAudio.volume > 0;
-    musicToggleBtn.setAttribute("aria-pressed", String(effectivelyPlaying));
-    musicIcon.classList.toggle("is-playing", effectivelyPlaying);
-    musicLabel.textContent = effectivelyPlaying ? "Música" : "Pausa";
+  function updateStarUI() {
+    if (!treeStarBtn) return;
+    const unlocked = isStarUnlocked();
+
+    if (unlocked) {
+      treeStarBtn.classList.remove("is-locked");
+      treeStarBtn.classList.add("is-unlocked");
+      treeStarBadge.textContent =
+        (config.star && config.star.unlockedTag) || "✦ Estrella";
+      treeStarBtn.setAttribute(
+        "aria-label",
+        "Estrella del árbol desbloqueada, tocar para abrir"
+      );
+    } else {
+      treeStarBtn.classList.add("is-locked");
+      treeStarBtn.classList.remove("is-unlocked");
+      treeStarBadge.textContent = "🔒";
+      treeStarBtn.setAttribute(
+        "aria-label",
+        "Estrella del árbol bloqueada hasta abrir todos los regalos"
+      );
+    }
   }
 
-  function tryStartMusic() {
-    if (!config.backgroundMusic || !config.backgroundMusic.src) return;
-    if (audioPausedByUser || screamerHasPlayed) return;
+  function updateGiftCardsPlayingState() {
+    const buttons = giftsCluster.querySelectorAll(".gift-btn");
+    const isPlayingGiftAudio =
+      (currentMode === "gift-audio" && !giftAudio.paused && !giftAudio.ended) ||
+      currentMode === "embed";
 
-    bgAudio.loop = true;
+    buttons.forEach((btn) => {
+      const idx = Number(btn.dataset.index);
+      const isThisActive = idx === activeGiftIndex;
+      const isOpened = openedIndices.has(idx);
+      const tag = btn.querySelector(".gift-tag");
+
+      btn.classList.toggle("is-playing", isThisActive && isPlayingGiftAudio);
+      btn.classList.toggle("is-opened", isOpened);
+
+      if (tag) {
+        const baseLabel = gifts[idx].label || `Regalo ${idx + 1}`;
+        if (isThisActive && isPlayingGiftAudio) {
+          tag.textContent = "♪ Sonando";
+        } else if (isOpened) {
+          tag.textContent = `✦ ${baseLabel}`;
+        } else {
+          tag.textContent = baseLabel;
+        }
+      }
+    });
+  }
+
+  function updatePlaybackUI() {
+    const activeAudio = currentMode === "bg-audio" ? bgAudio : giftAudio;
+    const isNativeAudioMode =
+      currentMode === "bg-audio" || currentMode === "gift-audio";
+    const isPlaying =
+      isNativeAudioMode && !activeAudio.paused && !activeAudio.ended;
+
+    musicIcon.classList.toggle("is-playing", isPlaying);
+    globalPlayBtn.setAttribute("aria-pressed", String(isPlaying));
+
+    if (currentMode === "gift-audio" && activeGiftIndex >= 0) {
+      const gift = gifts[activeGiftIndex];
+      nowPlayingTitle.textContent =
+        (gift && gift.songTitle) || `Regalo ${activeGiftIndex + 1}`;
+      nowPlayingPill.classList.remove("is-hidden");
+      modalPlayBtn.textContent = isPlaying ? "❚❚" : "▶";
+    } else if (currentMode === "bg-audio" && bgAvailable) {
+      nowPlayingTitle.textContent = isPlaying ? "Música de fondo" : "Pausada";
+      nowPlayingPill.classList.remove("is-hidden");
+    } else {
+      nowPlayingPill.classList.add("is-hidden");
+    }
+
+    updateGiftCardsPlayingState();
+  }
+
+  function tryStartBgMusic() {
+    if (!bgAvailable || bgPausedByUser) return;
+    if (!giftModal.classList.contains("is-hidden")) return;
+    if (currentMode === "gift-audio" && !giftAudio.paused && !giftAudio.ended) {
+      return;
+    }
+
+    currentMode = "bg-audio";
     const playPromise = bgAudio.play();
     if (playPromise && typeof playPromise.then === "function") {
       playPromise
-        .then(() => {
-          audioAvailable = true;
-          audioControlPill.classList.remove("is-hidden");
-          updateMusicButtonUI(true);
-        })
+        .then(() => updatePlaybackUI())
         .catch(() => {
-          // El navegador bloqueó el autoplay hasta la primera interacción;
-          // setupFirstGestureAudioUnlock la arrancará en cuanto toque o haga clic.
-          updateMusicButtonUI(false);
-        });
-    }
-  }
-
-  // Descarga el video completo en memoria (Blob) en segundo plano para 0 ms de demora
-  function preloadScreamerVideoInBackground(videoSrc) {
-    screamerVideo.volume =
-      typeof config.screamer.volume === "number"
-        ? Math.max(0, Math.min(1, config.screamer.volume))
-        : 1.0;
-
-    screamerVideo.addEventListener("canplaythrough", () => {
-      screamerVideoReady = true;
-    });
-    screamerVideo.addEventListener("loadeddata", () => {
-      screamerVideoReady = true;
-    });
-    screamerVideo.addEventListener("error", () => {
-      screamerVideoReady = false;
-    });
-
-    const loadDirect = () => {
-      screamerVideo.src = videoSrc;
-      screamerVideo.load();
-    };
-
-    // En HTTP/HTTPS (GitHub Pages) descargamos el .mp4 completo a RAM como Blob URL
-    if (window.location.protocol !== "file:" && typeof fetch === "function") {
-      fetch(videoSrc)
-        .then((res) => {
-          if (!res.ok) throw new Error("No se pudo precargar el video");
-          return res.blob();
-        })
-        .then((blob) => {
-          if (screamerObjectUrl) {
-            URL.revokeObjectURL(screamerObjectUrl);
-          }
-          screamerObjectUrl = URL.createObjectURL(blob);
-          screamerVideo.src = screamerObjectUrl;
-          screamerVideo.load();
-        })
-        .catch(() => {
-          loadDirect();
+          updatePlaybackUI();
         });
     } else {
-      loadDirect();
+      updatePlaybackUI();
     }
   }
 
-  function openGiftExperience() {
+  function pauseBgMusicForGift() {
+    if (bgAvailable && !bgAudio.paused) {
+      bgAudio.pause();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // HIDRATAR CONTENIDO DESDE data.js
+  // --------------------------------------------------------------------------
+  function hydrateContent() {
+    document.title = config.pageTitle || "Tercera semana de adviento ❄";
+
+    if (config.entry) {
+      entryEyebrow.textContent =
+        config.entry.eyebrow || "❄ Tercera semana de adviento";
+      entryBtnText.textContent = config.entry.buttonText || "Abrir detalle";
+      entryHint.textContent =
+        config.entry.hint || "Activa el sonido para escuchar la música";
+    }
+
+    if (config.intro) {
+      introBadge.textContent =
+        config.intro.badge || "❄ Tercera semana de adviento";
+      introTitle.textContent =
+        config.intro.title || "Tercera semana de adviento";
+      renderParagraphs(introMessage, config.intro.message);
+      enterBtnText.textContent = config.intro.buttonText || "Ir al arbolito";
+
+      if (config.intro.image) {
+        introImage.src = config.intro.image;
+        introImage.alt = config.intro.imageAlt || "Imagen de adviento";
+        introFigure.classList.remove("is-hidden");
+      } else {
+        introFigure.classList.add("is-hidden");
+      }
+    }
+
+    if (config.scene) {
+      sceneHeading.textContent =
+        config.scene.heading || "El arbolito de regalos";
+      sceneSubheading.textContent =
+        config.scene.subheading ||
+        "Abre todos los regalos para poder abrir la estrella al final";
+      treeImage.src =
+        config.scene.treeImage || "assets/images/christmas/tree-svgrepo1.svg";
+      treeImage.alt = config.scene.treeAlt || "Árbol de Navidad";
+    }
+
+    const bgVol =
+      config.backgroundMusic && typeof config.backgroundMusic.volume === "number"
+        ? Math.max(0, Math.min(1, config.backgroundMusic.volume))
+        : 0.35;
+
+    giftAudio.volume = 0.8;
+    bgAudio.volume = bgVol;
+    syncVolumeUI(bgVol);
+
+    if (
+      config.backgroundMusic &&
+      config.backgroundMusic.enabled &&
+      config.backgroundMusic.src
+    ) {
+      bgAudio.src = config.backgroundMusic.src;
+      bgAudio.loop = true;
+      bgAvailable = true;
+
+      bgAudio.addEventListener("play", () => {
+        if (currentMode === "bg-audio") updatePlaybackUI();
+      });
+      bgAudio.addEventListener("pause", () => {
+        if (currentMode === "bg-audio") updatePlaybackUI();
+      });
+      bgAudio.addEventListener("error", () => {
+        bgAvailable = false;
+        if (currentMode === "bg-audio") {
+          currentMode = "none";
+          updatePlaybackUI();
+        }
+      });
+    }
+
+    renderGifts();
+    updateStarUI();
+  }
+
+  function renderGifts() {
+    giftsCluster.innerHTML = "";
+
+    gifts.forEach((gift, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gift-btn";
+      btn.dataset.index = String(index);
+      const label = gift.label || `Regalo ${index + 1}`;
+      btn.setAttribute("aria-label", `Abrir ${label}`);
+
+      const img = document.createElement("img");
+      img.className = "gift-asset";
+      img.src = gift.image || "assets/images/christmas/gift-svgrepo1.svg";
+      img.alt = "";
+      img.loading = "eager";
+
+      const tag = document.createElement("span");
+      tag.className = "gift-tag";
+      tag.textContent = label;
+
+      btn.appendChild(img);
+      btn.appendChild(tag);
+      btn.addEventListener("click", () => openGift(index));
+      giftsCluster.appendChild(btn);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // NAVEGACIÓN: PORTADA -> MENSAJE INICIAL -> ARBOLITO
+  // --------------------------------------------------------------------------
+  function openEntryVeil() {
     if (entryVeil.classList.contains("is-leaving")) return;
 
     entryVeil.classList.add("is-leaving");
@@ -331,365 +402,406 @@
     introScreen.classList.remove("is-waiting");
     introScreen.setAttribute("aria-hidden", "false");
 
-    if (audioAvailable) {
-      audioControlPill.classList.remove("is-hidden");
-    }
-
-    // Arrancar la música sincrónicamente dentro del clic del usuario
-    tryStartMusic();
+    tryStartBgMusic();
   }
 
-  entryVeil.addEventListener("click", openGiftExperience);
+  entryVeil.addEventListener("click", openEntryVeil);
   openGiftBtn.addEventListener("click", (event) => {
     event.stopPropagation();
-    openGiftExperience();
+    openEntryVeil();
   });
 
   enterBtn.addEventListener("click", () => {
     introScreen.classList.add("is-leaving");
+    introScreen.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
-    universeScreen.classList.remove("is-hidden");
-    universeScreen.setAttribute("aria-hidden", "false");
 
+    treeScreen.classList.remove("is-hidden");
+    treeScreen.setAttribute("aria-hidden", "false");
     requestAnimationFrame(() => {
-      universeScreen.classList.add("is-visible");
+      treeScreen.classList.add("is-visible");
     });
 
-    tryStartMusic();
+    tryStartBgMusic();
   });
 
   reopenIntroBtn.addEventListener("click", () => {
     introScreen.scrollTop = 0;
     document.body.classList.add("no-scroll");
     introScreen.classList.remove("is-leaving");
-  });
-
-  musicToggleBtn.addEventListener("click", () => {
-    if (!audioAvailable) return;
-
-    if (bgAudio.paused || bgAudio.volume === 0) {
-      audioPausedByUser = false;
-      if (bgAudio.volume === 0) {
-        bgAudio.volume = lastNonZeroVolume || 0.45;
-        syncVolumeUI(bgAudio.volume);
-      }
-      bgAudio
-        .play()
-        .then(() => updateMusicButtonUI(true))
-        .catch(() => updateMusicButtonUI(false));
-    } else {
-      audioPausedByUser = true;
-      bgAudio.pause();
-      updateMusicButtonUI(false);
-    }
-  });
-
-  musicVolumeSlider.addEventListener("input", () => {
-    const newVol = parseFloat(musicVolumeSlider.value);
-    if (Number.isNaN(newVol)) return;
-
-    bgAudio.volume = Math.max(0, Math.min(1, newVol));
-    if (bgAudio.volume > 0) {
-      lastNonZeroVolume = bgAudio.volume;
-    }
-    syncVolumeUI(bgAudio.volume);
-
-    if (bgAudio.volume > 0 && bgAudio.paused && audioAvailable && !audioPausedByUser) {
-      bgAudio
-        .play()
-        .then(() => updateMusicButtonUI(true))
-        .catch(() => updateMusicButtonUI(false));
-    } else {
-      updateMusicButtonUI(!bgAudio.paused);
-    }
+    introScreen.setAttribute("aria-hidden", "false");
   });
 
   // --------------------------------------------------------------------------
-  // MODAL DE RECUERDOS (TEXTO + IMAGEN/VIDEO OPCIONAL)
+  // MODAL DE REGALO / ESTRELLA
   // --------------------------------------------------------------------------
-  function openMemoryModal(index, cardEl) {
-    const memory = memories[index];
-    if (!memory) return;
-
-    renderParagraphs(modalMessage, memory.message);
-
-    // Imagen opcional
-    if (memory.image) {
-      modalImage.src = memory.image;
-      modalFigure.classList.remove("is-hidden");
-    } else {
-      modalImage.removeAttribute("src");
-      modalFigure.classList.add("is-hidden");
+  function renderEmbed(embedInfo) {
+    modalEmbedWrap.innerHTML = "";
+    modalEmbedWrap.className = "modal-embed-wrap";
+    if (!embedInfo) {
+      modalEmbedWrap.classList.add("is-hidden");
+      return;
     }
 
-    // Video opcional (ej. cajita de cereal)
-    if (memory.video) {
-      modalVideo.src = memory.video;
-      modalVideo.currentTime = 0;
-      modalVideoWrap.classList.remove("is-hidden");
-    } else {
-      modalVideo.pause();
-      modalVideo.removeAttribute("src");
-      modalVideo.load();
-      modalVideoWrap.classList.add("is-hidden");
+    const iframe = document.createElement("iframe");
+    iframe.src = embedInfo.src;
+    iframe.allow =
+      "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+    iframe.loading = "eager";
+    iframe.title = "Reproductor de canción";
+
+    modalEmbedWrap.classList.add(
+      embedInfo.type === "spotify" ? "is-spotify" : "is-youtube"
+    );
+    modalEmbedWrap.appendChild(iframe);
+  }
+
+  function openDetailModal(item, options = {}) {
+    const isStar = Boolean(options.isStar);
+
+    // Pausar la música de fondo si este elemento tiene canción/embed
+    const hasAudioSrc = Boolean(item.audioSrc && item.audioSrc.trim());
+    const embedInfo = getEmbedInfo(item.songUrl);
+    if (hasAudioSrc || embedInfo || !isStar) {
+      pauseBgMusicForGift();
     }
 
-    // Marcar cajita como leída
-    if (!openedIndices.has(index)) {
-      openedIndices.add(index);
-      if (cardEl) {
-        cardEl.classList.add("is-opened");
-        const statusEl = cardEl.querySelector(".card-status");
-        if (statusEl) statusEl.textContent = "✦ Leído";
+    // Cabecera visual
+    if (isStar) {
+      modalGiftImg.classList.add("is-hidden");
+      modalStarOrnament.classList.remove("is-hidden");
+      reasonHeading.textContent = "Mensaje de la estrella";
+    } else {
+      modalStarOrnament.classList.add("is-hidden");
+      modalGiftImg.src =
+        item.image || "assets/images/christmas/gift-svgrepo1.svg";
+      modalGiftImg.classList.remove("is-hidden");
+      reasonHeading.textContent = "¿Por qué esta canción?";
+    }
+
+    modalGiftLabel.textContent = item.label || "Regalo";
+    modalSongTitle.textContent = item.songTitle || "Detalle";
+    if (item.artist) {
+      modalSongArtist.textContent = item.artist;
+      modalSongArtist.classList.remove("is-hidden");
+    } else {
+      modalSongArtist.textContent = "";
+      modalSongArtist.classList.add("is-hidden");
+    }
+
+    renderParagraphs(modalReason, item.reason);
+
+    // Enlace externo
+    if (item.songUrl && item.songUrl.trim()) {
+      modalSongLink.href = item.songUrl.trim();
+      modalSongLinkText.textContent =
+        item.songLinkLabel || "Abrir enlace de la canción";
+      modalSongUrlPreview.textContent = item.songUrl.trim();
+      modalLinkWrap.classList.remove("is-hidden");
+    } else {
+      modalSongLink.removeAttribute("href");
+      modalSongUrlPreview.textContent = "";
+      modalLinkWrap.classList.add("is-hidden");
+    }
+
+    // Reproducción
+    modalAudioNote.classList.add("is-hidden");
+    modalAudioNote.textContent = "";
+
+    if (hasAudioSrc) {
+      renderEmbed(null);
+      modalAudioPlayer.classList.remove("is-hidden");
+      currentMode = "gift-audio";
+
+      const targetSrc = item.audioSrc.trim();
+      if (giftAudio.getAttribute("data-src") !== targetSrc) {
+        giftAudio.src = targetSrc;
+        giftAudio.setAttribute("data-src", targetSrc);
+        giftAudio.currentTime = 0;
+        modalSeek.value = "0";
+        playerCurrentTime.textContent = "0:00";
+        playerDuration.textContent = "0:00";
       }
-      updateProgressUI();
+
+      giftAudio.volume = parseFloat(audioVolumeSlider.value) || 0.8;
+      const playPromise = giftAudio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => updatePlaybackUI())
+          .catch(() => updatePlaybackUI());
+      } else {
+        updatePlaybackUI();
+      }
+    } else {
+      giftAudio.pause();
+      giftAudio.removeAttribute("src");
+      giftAudio.removeAttribute("data-src");
+      modalAudioPlayer.classList.add("is-hidden");
+
+      if (embedInfo) {
+        currentMode = "embed";
+        renderEmbed(embedInfo);
+      } else {
+        currentMode = "none";
+        renderEmbed(null);
+        if (!isStar) {
+          modalAudioNote.textContent =
+            "Agrega una ruta de audio en audioSrc o un enlace de YouTube/Spotify en data.js.";
+          modalAudioNote.classList.remove("is-hidden");
+        }
+      }
+
+      updatePlaybackUI();
     }
 
+    // Mostrar modal
     document.body.classList.add("no-scroll");
-    memoryModal.classList.remove("is-hidden");
-    memoryModal.setAttribute("aria-hidden", "false");
+    giftModal.classList.remove("is-hidden");
+    giftModal.setAttribute("aria-hidden", "false");
     requestAnimationFrame(() => {
-      memoryModal.classList.add("is-open");
+      giftModal.classList.add("is-open");
     });
     modalCloseBtn.focus();
   }
 
-  function closeMemoryModal() {
-    if (memoryModal.classList.contains("is-hidden")) return;
+  function openGift(index) {
+    const gift = gifts[index];
+    if (!gift) return;
 
-    // Detener video del modal si estaba reproduciéndose
-    modalVideo.pause();
-    try {
-      modalVideo.currentTime = 0;
-    } catch {
-      // Ignorar si no había video
+    activeGiftIndex = index;
+    openedIndices.add(index);
+    updateStarUI();
+    openDetailModal(gift, { isStar: false });
+  }
+
+  function handleStarClick() {
+    if (!isStarUnlocked()) {
+      const remaining = gifts.length - openedIndices.size;
+      const word = remaining === 1 ? "regalo" : "regalos";
+      showToast(
+        `Te falta abrir ${remaining} ${word} para desbloquear la estrella`
+      );
+
+      treeStarBtn.classList.remove("is-shaking");
+      void treeStarBtn.offsetWidth;
+      treeStarBtn.classList.add("is-shaking");
+      return;
     }
 
-    memoryModal.classList.remove("is-open");
-    memoryModal.setAttribute("aria-hidden", "true");
+    activeGiftIndex = -1;
+    const starData = config.star || {
+      label: "Estrella del árbol",
+      songTitle: "Sorpresa final",
+      reason: "¡Abriste todos los regalos!",
+    };
+    openDetailModal(starData, { isStar: true });
+  }
+
+  treeStarBtn.addEventListener("click", handleStarClick);
+
+  function closeGiftModal() {
+    if (giftModal.classList.contains("is-hidden")) return;
+
+    const wasEmbed = currentMode === "embed";
+    if (!modalEmbedWrap.classList.contains("is-hidden")) {
+      renderEmbed(null);
+    }
+
+    if (wasEmbed) {
+      currentMode = "none";
+      activeGiftIndex = -1;
+    }
+
+    giftModal.classList.remove("is-open");
+    giftModal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
 
     setTimeout(() => {
-      memoryModal.classList.add("is-hidden");
+      giftModal.classList.add("is-hidden");
 
-      // Avisar una sola vez justo al terminar de abrir la última cajita
-      if (isSpecialUnlocked() && !specialUnlockedNotified && memories.length > 0) {
-        specialUnlockedNotified = true;
-        const specialName =
-          (config.screamer && config.screamer.name) || "Regalo Especial";
-        showToast(`✦ Desbloqueaste "${specialName}" al final`, 4200);
+      // Reanudar música de fondo si no hay un audio de regalo sonando
+      if (currentMode !== "gift-audio" || giftAudio.paused || giftAudio.ended) {
+        tryStartBgMusic();
+      } else {
+        updatePlaybackUI();
+      }
+
+      // Notificar una sola vez al desbloquear la estrella
+      if (isStarUnlocked() && !starUnlockedNotified && gifts.length > 0) {
+        starUnlockedNotified = true;
+        showToast("✦ ¡Ya puedes abrir la estrella en la punta del árbol!", 4400);
       }
     }, 260);
   }
 
-  modalCloseBtn.addEventListener("click", closeMemoryModal);
-  memoryModal.addEventListener("click", (event) => {
-    if (event.target === memoryModal) {
-      closeMemoryModal();
+  modalCloseBtn.addEventListener("click", closeGiftModal);
+  giftModal.addEventListener("click", (event) => {
+    if (event.target === giftModal) {
+      closeGiftModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !giftModal.classList.contains("is-hidden")) {
+      closeGiftModal();
     }
   });
 
   // --------------------------------------------------------------------------
-  // CAJA ESPECIAL (SCREAMER EN VIDEO CON VOLUMEN AMPLIFICADO)
+  // CONTROLES DE REPRODUCCIÓN (MODAL Y BARRA FLOTANTE)
   // --------------------------------------------------------------------------
-  function handleSpecialCardClick() {
-    if (!isSpecialUnlocked()) {
-      const remaining = memories.length - openedIndices.size;
-      const word = remaining === 1 ? "cajita" : "cajitas";
-      showToast(`Te falta abrir ${remaining} ${word} para desbloquear esta caja`);
-
-      specialCardEl.classList.remove("is-shaking");
-      void specialCardEl.offsetWidth;
-      specialCardEl.classList.add("is-shaking");
+  function toggleCurrentAudio() {
+    if (currentMode === "bg-audio") {
+      if (bgAudio.paused) {
+        bgPausedByUser = false;
+        bgAudio
+          .play()
+          .then(() => updatePlaybackUI())
+          .catch(() => updatePlaybackUI());
+      } else {
+        bgPausedByUser = true;
+        bgAudio.pause();
+        updatePlaybackUI();
+      }
       return;
     }
 
-    triggerScreamer();
-  }
-
-  // Amplifica el audio del video por encima del 100% usando Web Audio GainNode
-  // (se activa en HTTP/HTTPS como GitHub Pages; en file:// usa volumen nativo 1.0)
-  function ensureScreamerVolumeBoost() {
-    if (window.location.protocol === "file:") return;
-
-    const boost =
-      config.screamer && typeof config.screamer.volumeBoost === "number"
-        ? config.screamer.volumeBoost
-        : 3.5;
-
-    if (boost <= 1) return;
-
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
-      if (!screamerAudioCtx) {
-        screamerAudioCtx = new AudioCtx();
+    if (currentMode === "gift-audio") {
+      if (giftAudio.paused) {
+        pauseBgMusicForGift();
+        giftAudio
+          .play()
+          .then(() => updatePlaybackUI())
+          .catch(() => updatePlaybackUI());
+      } else {
+        giftAudio.pause();
+        updatePlaybackUI();
       }
-      if (!screamerBoostWired) {
-        const source = screamerAudioCtx.createMediaElementSource(screamerVideo);
-        const gainNode = screamerAudioCtx.createGain();
-        gainNode.gain.value = boost;
-        source.connect(gainNode);
-        gainNode.connect(screamerAudioCtx.destination);
-        screamerBoostWired = true;
-      }
-      if (screamerAudioCtx.state === "suspended") {
-        screamerAudioCtx.resume();
-      }
-    } catch {
-      // Si el navegador no soporta Web Audio en el video, queda a volumen nativo 1.0
     }
   }
 
-  function triggerScreamer() {
-    clearTimeout(screamerCloseTimer);
-    clearTimeout(screamerFallbackTimer);
-    screamerHasPlayed = true;
+  modalPlayBtn.addEventListener("click", toggleCurrentAudio);
+  globalPlayBtn.addEventListener("click", toggleCurrentAudio);
 
-    // Quitar la música de fondo justo al aparecer el screamer
-    if (audioAvailable && !bgAudio.paused) {
-      bgAudio.pause();
-      updateMusicButtonUI(false);
-    }
+  audioVolumeSlider.addEventListener("input", () => {
+    const val = parseFloat(audioVolumeSlider.value);
+    if (Number.isNaN(val)) return;
+    const clamped = Math.max(0, Math.min(1, val));
+    giftAudio.volume = clamped;
+    bgAudio.volume = clamped;
+    syncVolumeUI(clamped);
+  });
 
-    document.body.classList.add("no-scroll");
-    screamerOverlay.classList.add("is-active");
-    screamerOverlay.setAttribute("aria-hidden", "false");
-    screamerCloseBtn.classList.add("is-hidden");
+  giftAudio.addEventListener("loadedmetadata", () => {
+    playerDuration.textContent = formatTime(giftAudio.duration);
+  });
 
-    const hasVideoSrc = Boolean(config.screamer && config.screamer.videoSrc);
-
-    if (
-      hasVideoSrc &&
-      !screamerVideo.error &&
-      (screamerVideoReady || screamerVideo.readyState >= 2)
-    ) {
-      startRealScreamerVideo();
-    } else if (hasVideoSrc && !screamerVideo.error) {
-      startRealScreamerVideo();
-    } else {
-      runScreamerFallback();
-    }
-  }
-
-  function startRealScreamerVideo() {
-    screamerFallback.classList.add("is-hidden");
-    screamerVideo.classList.remove("is-hidden");
-    screamerVideo.currentTime = 0;
-    screamerVideo.muted = false;
-    screamerVideo.volume =
-      typeof config.screamer.volume === "number"
-        ? Math.max(0, Math.min(1, config.screamer.volume))
-        : 1.0;
-
-    ensureScreamerVolumeBoost();
-
-    const p = screamerVideo.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        screamerVideoReady = true;
-        scheduleCloseButton(2000);
-      }).catch(() => {
-        runScreamerFallback();
-      });
-    } else {
-      scheduleCloseButton(2000);
-    }
-  }
-
-  function runScreamerFallback() {
-    screamerVideo.pause();
-    screamerVideo.classList.add("is-hidden");
-    screamerFallback.classList.remove("is-hidden");
-    scheduleCloseButton(900);
-
-    screamerFallbackTimer = setTimeout(() => {
-      closeScreamer();
-    }, 3400);
-  }
-
-  function scheduleCloseButton(delayMs) {
-    clearTimeout(screamerCloseTimer);
-    screamerCloseTimer = setTimeout(() => {
-      screamerCloseBtn.classList.remove("is-hidden");
-    }, delayMs);
-  }
-
-  function closeScreamer() {
-    if (!screamerOverlay.classList.contains("is-active")) return;
-
-    clearTimeout(screamerCloseTimer);
-    clearTimeout(screamerFallbackTimer);
-
-    screamerVideo.pause();
-    try {
-      screamerVideo.currentTime = 0;
-    } catch {
-      // Ignorar si no hay video cargado
-    }
-
-    screamerOverlay.classList.remove("is-active");
-    screamerOverlay.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("no-scroll");
-  }
-
-  screamerVideo.addEventListener("ended", closeScreamer);
-  screamerCloseBtn.addEventListener("click", closeScreamer);
-
-  // Cerrar con tecla Escape
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (screamerOverlay.classList.contains("is-active")) {
-      closeScreamer();
-    } else if (!memoryModal.classList.contains("is-hidden")) {
-      closeMemoryModal();
+  giftAudio.addEventListener("timeupdate", () => {
+    if (isSeeking) return;
+    const dur = giftAudio.duration;
+    if (Number.isFinite(dur) && dur > 0) {
+      modalSeek.value = String((giftAudio.currentTime / dur) * 100);
+      playerCurrentTime.textContent = formatTime(giftAudio.currentTime);
+      playerDuration.textContent = formatTime(dur);
     }
   });
 
+  giftAudio.addEventListener("play", updatePlaybackUI);
+  giftAudio.addEventListener("pause", updatePlaybackUI);
+  giftAudio.addEventListener("ended", () => {
+    updatePlaybackUI();
+    if (giftModal.classList.contains("is-hidden")) {
+      tryStartBgMusic();
+    }
+  });
+
+  giftAudio.addEventListener("error", () => {
+    if (currentMode !== "gift-audio" || activeGiftIndex < 0) return;
+    const gift = gifts[activeGiftIndex];
+    modalAudioPlayer.classList.add("is-hidden");
+
+    const embedInfo = gift ? getEmbedInfo(gift.songUrl) : null;
+    if (embedInfo) {
+      currentMode = "embed";
+      renderEmbed(embedInfo);
+      updatePlaybackUI();
+    } else {
+      currentMode = "none";
+      updatePlaybackUI();
+      modalAudioNote.textContent =
+        "No se pudo cargar el archivo de audio. Usa el enlace directo abajo.";
+      modalAudioNote.classList.remove("is-hidden");
+    }
+  });
+
+  modalSeek.addEventListener("input", () => {
+    isSeeking = true;
+    const dur = giftAudio.duration;
+    if (Number.isFinite(dur) && dur > 0) {
+      const targetTime = (parseFloat(modalSeek.value) / 100) * dur;
+      playerCurrentTime.textContent = formatTime(targetTime);
+    }
+  });
+
+  modalSeek.addEventListener("change", () => {
+    const dur = giftAudio.duration;
+    if (Number.isFinite(dur) && dur > 0) {
+      giftAudio.currentTime = (parseFloat(modalSeek.value) / 100) * dur;
+    }
+    isSeeking = false;
+  });
+
   // --------------------------------------------------------------------------
-  // CAMPO DE ESTRELLAS EN CANVAS (VACÍO PROFUNDO + PARALLAX + ESTRELLAS FUGACES)
+  // EFECTO DE NIEVE SUAVE EN CANVAS (RESPONSIVO PARA CELULAR Y PC)
   // --------------------------------------------------------------------------
-  function initStarfield() {
-    const canvas = document.getElementById("starfield");
+  function initSnowfall() {
+    const canvas = document.getElementById("snowfield");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     let width = 0;
     let height = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let stars = [];
-    let shootingStars = [];
+    let flakes = [];
+    let windTarget = 0;
+    let windCurrent = 0;
 
-    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
-
-    const starTints = [
-      "255, 255, 255",
-      "220, 234, 255",
-      "200, 220, 255",
-      "234, 222, 255",
-      "255, 244, 224",
-    ];
-
-    function buildStars() {
+    function buildFlakes() {
       const area = width * height;
-      const count = Math.min(340, Math.max(120, Math.floor(area / 4800)));
-      stars = [];
+      const count = Math.min(130, Math.max(42, Math.floor(area / 12000)));
+      flakes = [];
 
       for (let i = 0; i < count; i++) {
-        const depth = Math.pow(Math.random(), 1.6) * 0.85 + 0.15;
-        stars.push({
+        const depth = Math.random() * 0.8 + 0.2;
+        flakes.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: depth * 1.45 + 0.35,
+          radius: 1.1 + depth * 2.5,
           depth,
-          baseAlpha: 0.22 + depth * 0.65,
-          twinkleSpeed: 0.004 + Math.random() * 0.015,
-          twinklePhase: Math.random() * Math.PI * 2,
-          driftY: -(0.025 + depth * 0.07),
-          tint: starTints[Math.floor(Math.random() * starTints.length)],
+          speedY: 0.35 + depth * 0.95,
+          swayAmplitude: 0.25 + depth * 0.65,
+          swaySpeed: 0.008 + Math.random() * 0.014,
+          swayPhase: Math.random() * Math.PI * 2,
+          alpha: 0.22 + depth * 0.56,
         });
+      }
+    }
+
+    function drawStaticFlakes() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 245, 255, ${f.alpha.toFixed(3)})`;
+        ctx.fill();
       }
     }
 
@@ -700,31 +812,18 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildStars();
-    }
-
-    function spawnShootingStar() {
-      const startX = width * (0.15 + Math.random() * 0.75);
-      const startY = height * (0.04 + Math.random() * 0.35);
-      const angle = Math.PI * (0.68 + Math.random() * 0.14);
-      const speed = 7 + Math.random() * 6;
-
-      shootingStars.push({
-        x: startX,
-        y: startY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        length: 70 + Math.random() * 70,
-        alpha: 0.9,
-        decay: 0.018 + Math.random() * 0.012,
-      });
+      buildFlakes();
+      if (prefersReducedMotion) {
+        drawStaticFlakes();
+      }
     }
 
     window.addEventListener(
       "pointermove",
       (event) => {
-        pointer.targetX = (event.clientX / width - 0.5) * 28;
-        pointer.targetY = (event.clientY / height - 0.5) * 28;
+        if (width > 0) {
+          windTarget = (event.clientX / width - 0.5) * 0.85;
+        }
       },
       { passive: true }
     );
@@ -732,74 +831,39 @@
     window.addEventListener("resize", resize);
     resize();
 
-    let lastShootingCheck = performance.now();
+    if (prefersReducedMotion) return;
 
-    function animate(now) {
+    function animate() {
       ctx.clearRect(0, 0, width, height);
+      windCurrent += (windTarget - windCurrent) * 0.03;
 
-      pointer.x += (pointer.targetX - pointer.x) * 0.035;
-      pointer.y += (pointer.targetY - pointer.y) * 0.035;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.swayPhase += f.swaySpeed;
+        f.y += f.speedY;
+        f.x += Math.sin(f.swayPhase) * f.swayAmplitude + windCurrent * f.depth;
 
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        s.y += s.driftY;
-        if (s.y < -4) {
-          s.y = height + 4;
-          s.x = Math.random() * width;
+        if (f.y > height + 6) {
+          f.y = -6;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 8) {
+          f.x = -8;
+        } else if (f.x < -8) {
+          f.x = width + 8;
         }
 
-        s.twinklePhase += s.twinkleSpeed;
-        const twinkle = 0.65 + 0.35 * Math.sin(s.twinklePhase);
-        const alpha = Math.max(0.08, Math.min(1, s.baseAlpha * twinkle));
-
-        const drawX = s.x - pointer.x * s.depth;
-        const drawY = s.y - pointer.y * s.depth;
-
         ctx.beginPath();
-        ctx.arc(drawX, drawY, s.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 245, 255, ${f.alpha.toFixed(3)})`;
         ctx.fill();
 
-        if (s.radius > 1.35 && alpha > 0.6) {
+        if (f.radius > 2.4) {
           ctx.beginPath();
-          ctx.arc(drawX, drawY, s.radius * 3.1, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${s.tint}, ${(alpha * 0.11).toFixed(3)})`;
+          ctx.arc(f.x, f.y, f.radius * 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 255, ${(f.alpha * 0.14).toFixed(3)})`;
           ctx.fill();
         }
-      }
-
-      if (now - lastShootingCheck > 5200) {
-        lastShootingCheck = now;
-        if (Math.random() < 0.58) {
-          spawnShootingStar();
-        }
-      }
-
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.alpha -= st.decay;
-
-        if (st.alpha <= 0) {
-          shootingStars.splice(i, 1);
-          continue;
-        }
-
-        const speedMag = Math.hypot(st.vx, st.vy) || 1;
-        const tailX = st.x - (st.vx / speedMag) * st.length;
-        const tailY = st.y - (st.vy / speedMag) * st.length;
-
-        const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(235, 244, 255, ${st.alpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(235, 244, 255, 0)");
-
-        ctx.beginPath();
-        ctx.moveTo(st.x, st.y);
-        ctx.lineTo(tailX, tailY);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
       }
 
       requestAnimationFrame(animate);
@@ -810,5 +874,5 @@
 
   // Arranque
   hydrateContent();
-  initStarfield();
+  initSnowfall();
 })();

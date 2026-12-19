@@ -1,141 +1,103 @@
 /**
  * ============================================================================
- * CONFIGURACIÓN DE LA PÁGINA DE CUMPLEAÑOS
+ * CONFIGURACIÓN DE LA PÁGINA NAVIDEÑA — TERCERA SEMANA DE ADVIENTO
  * ============================================================================
  */
 
-window.BIRTHDAY_CONFIG = {
+window.CHRISTMAS_CONFIG = {
   // Título de la pestaña del navegador
-  pageTitle: "Feliz Cumpleaños Vic ✦",
-
-  // Texto que aparece en todas las cajitas cerradas (sin mostrar quién es)
-  cardLabel: "¡Ábreme!",
+  pageTitle: "Tercera semana de adviento ❄",
 
   // --------------------------------------------------------------------------
-  // 1. SUBPANTALLA INICIAL (mensaje de bienvenida + imagen abajo + botón)
+  // 1. PORTADA DE ENTRADA (Desbloquea el audio en celular y PC)
+  // --------------------------------------------------------------------------
+  entry: {
+    eyebrow: "❄ Tercera semana de adviento",
+    buttonText: "Abrir detalle",
+    hint: "Activa el sonido para escuchar la música y cada regalo",
+  },
+
+  // --------------------------------------------------------------------------
+  // 2. MENSAJE INICIAL (Se muestra antes de pasar al arbolito)
   // --------------------------------------------------------------------------
   intro: {
-    badge: "✦ Para Vic",
-    title: "Feliz Cumpleaños",
-    message: `Ay, Vic. Por donde empiezo.
-
-Creo que siempre te ando diciendo que te quiero mucho, y de verdad lo hago. Puta madre, te quiero mucho. 
-Desde esa primera vez que hablamos después de “es suceso” JAJAJA. Nunca pensé que te volverías una gran parte en mi vida, y de verdad creo que no termino de agradecerte la paciencia, tiempo, palabras y simplemente vida que has dedicado a que no me sienta solo, y que si me siento mal, me acompañes. Haz sido mi acompañante en tantas cosas, y me has visto cuando estoy hecho un asco y te tomas el tiempo y la amabilidad de acercarte. 
-
-Eres una persona muy linda, y eso te juega a veces en contra, porque mucha gente toma de ti y dejas que lo hagan, y de verdad si pudiera te guardaría en un pedacito de sol para llevarte siempre en un frasquito y que nada malo te pase, porque de verdad, eres un amor de persona Vic. Y de la misma manera, eres gracioso, eres talentoso, eres demasiado fuerte, eres creativo, tienes un arcoíris de herramientas que residen en tí y son tan únicas como tú sabes serlo. Y por eso, yo y toda la gente en este regalo te deseamos un muy feliz cumpleaños, Vicsito. Te quiero demasiado y de verdad espero que este cumpleaños sea feliz, tranquilo y especial, justo como lo mereces <3
-
-- Caelum`,
-    image: "assets/images/intro.jpg",
-    imageAlt: "Ilustración de cumpleaños para Vic",
-    buttonText: "Continuar",
+    badge: "❄ Tercera semana de adviento",
+    title: "Tercera semana de adviento",
+    message: `Hola :D!, bienvenida a tu tercer regalo de la semana de adviento. La verdad tenía varias ideas, de las pocas que pudo generar mi cerebro se me vinieron una que otra, pero quería hacerte un momento un poquito más especial. Como sabrás, la música es algo que nos conecta bastante a los dos porque tenemos muchos sentimientos encontrados con ciertas canciones y tú has llegado a impactar esos sentimientos, ya que hay cierta música que me recuerda mucho a ti, ya sea porque habla de lo que son tus cualidades o porque me recuerda ciertas actitudes de lo que es tu ser, tu persona y todo lo que conlleva ser tú. Entonces, como regalito de Navidad, quiero dedicarte y recordarte esas canciones que tanto me recuerdan a ti. Probablemente alguna ya la hayas escuchado, tal vez haya una que otra que todavía no hayas visto, pero ¿qué te parece si empezamos a dar ese pequeño repaso?`,
+    image: "",
+    imageAlt: "Imagen de adviento",
+    buttonText: "Ir al arbolito",
   },
 
   // --------------------------------------------------------------------------
-  // 2. MÚSICA DE FONDO (se repite en bucle y se detiene solo en el screamer)
+  // 3. ESCENA DEL ARBOLITO (Assets gratuitos en assets/images/christmas/)
+  // --------------------------------------------------------------------------
+  scene: {
+    heading: "El arbolito de regalos",
+    subheading: "Abre todos los regalos para poder abrir la estrella al final",
+    treeImage: "assets/images/christmas/tree-svgrepo1.svg",
+    treeAlt: "Árbol de Navidad decorado",
+  },
+
+  // --------------------------------------------------------------------------
+  // 4. MÚSICA DE FONDO (Se pausa al abrir un regalo y vuelve al cerrarlo)
   // --------------------------------------------------------------------------
   backgroundMusic: {
+    enabled: true,
     src: "assets/audio/bg-music.mp3",
-    volume: 0.45, // Volumen inicial entre 0.0 y 1.0
-    loop: true,
+    volume: 0.35,
   },
 
   // --------------------------------------------------------------------------
-  // 3. CAJITAS DE RECUERDOS
+  // 5. REGALOS BAJO EL ÁRBOL
   // --------------------------------------------------------------------------
-  memories: [
+  gifts: [
     {
-      message: `QUE CHINGUE A SU MAE EL CUMPLEAÑERO, bueno ya mas en serio, feliz cumple Vic
-
-No hablamos taaaanto, sobre todo porque ninguno de los 2 es de empezar la conversación pero realmente eres alguien importante en nuestro circulo, te tengo tanto aprecio como cualquiera de los oficiales y mira que es mas de lo que piensas, al punto que puedo abiertamente preocuparme y alegrarme por ti a pesar de ser alguien que no expresa lo que siente
-
-He tenido la dicha de ver como creces como persona, puedo asegurar que el tu de hoy es mejor que el de ayer, y que el de hace un año, y me anima el que salgas adelante con lo que quieres hacer, eres realmente amable y una agradable persona con personalidad peculiar jsjsjs
-
-Con todo el aprecio que mi cerrado ser puede expresar, espero lo pases o hayas pasado un buen cumpleaños
-
--Wil ^-^`,
-      image: "",
-      video: "",
+      label: "Primer regalo",
+      image: "assets/images/christmas/gift-svgrepo1.svg",
+      songTitle: "Magic",
+      artist: "John Michael Howell",
+      audioSrc: "",
+      songUrl: "https://youtu.be/h4s4VLU2RTs?si=ssBNBzAiL2O9gyy6",
+      songLinkLabel: "Abrir canción en YouTube",
+      reason: `La que más me ha marcado últimamente ese pensamiento en ti es Magic. Creo que esto ya lo sabes porque prácticamente fue de las primeras canciones que te dediqué, pero no vamos a quitar el hecho de que de verdad siento una magia increíble contigo. Cada momento, cada palabra, cada texto, cada llamada, cada trato, cada cariño, absolutamente cada actitud de tu ser hace que me sienta como en un cuento de hadas. A veces veo, pienso y me imagino que simplemente no eres real, pero si de verdad no lo fueras, creo que me hubiera despertado hace rato. Y si todo esto es un sueño y simplemente estoy viviendo el país de las maravillas, pues espero no despertar nunca porque eso sería perderte y la verdad creo que no estoy para eso ahora mismo. Eres tan mágica como esta canción y cada palabra que sale de esa letra tan mística puede ir directamente hacia ti.`,
     },
     {
-      message: `oli vic, ya ta cerca tu pumple, y bueno, un tonoto me dijo que te escribiera algo asi que aqui va
-
-Eres un gran amigo, cuando nos conocimos no empezamos con el mejor de las impresiones, pero cuando ya pudimos hablar de coso y me disculpe, pues siento que surgio una de las mejores amistades que tengo, en menos de lo que los dos pensamos nos volvimos unidos, y genuino que fuiste parte importante para los cambios que eh tenido, me apoyabas en mis locuras asi como yo te apoyaba en las tuyas, se que hay tiempos en los que casi no hablamos por chat pero de verdad que siempre te tengo en mente cuando recuerdo a mis amistades mas apreciadas, me alegra mucho acompañarte aunque nunca hables, me emociona ver tus proyectos y la felicidad con que los haces, y yo genuino espero que un dia llegues hasta donde deseas, vic, eres mi hermanote, el que hace locuras y el que me ayudo a darle un nuevo significado a una de las flores que mas me gustan, revivamos nuestras aventuras nuevamente y porfavor, dejame acompañarte hasta que el mundo acabe, te quiero y te deseo feliz cumple
-
--chriz`,
-      image: "",
-      video: "",
+      label: "Segundo regalo",
+      image: "assets/images/christmas/gift-svgrepo3.svg",
+      songTitle: "Rift",
+      artist: "Good Kid",
+      audioSrc: "",
+      songUrl: "https://youtu.be/e_OOTwvP-K0?si=emd23PsK0XySEKgV",
+      songLinkLabel: "Abrir canción en YouTube",
+      reason: `Good Kid es prácticamente una de mis bandas favoritas y a veces me la pongo muy de fondo. Es una banda que me acompaña, una banda que tiene sus épocas, una banda que capaz no escucho todo el tiempo, eso sí, hay meses incluso que llego a no tener nada de sus canciones, pero siempre vuelve. Y como tal, nunca me pongo a analizar mucho las letras de lo que son las canciones porque solo lo disfruto, me gusta el ritmo, me gusta el baile, me gusta que sean energéticas. Pero buscando canciones que dedicarte me encontré con Rift, la cual había escuchado muchas veces antes y siempre me encantaba lo que es la melodía, pero la letra la pasaba de alto, incluso el videoclip nunca lo había visto. Y te recomiendo verlo, te recomiendo verlo antes de seguir leyendo esto porque me parece una mamada, la verdad es increíble, pero la letra es algo un poquito más especial. Sé que la distancia hace que muchas cosas que de verdad quisiéramos hacer juntos no sean posibles y aunque compartir momentos bonitos no sea complicado, claramente es una pared muy grande al momento de hacer detalles. Pero no importan todas esas barricadas, yo voy a seguir luchando y peleando para romper esa barricada y todo lo que te digo, lo que te he dado y todo ese cariño que he querido mostrarte, sé que algún día podré dártelo en persona. Y seguiré peleando. Y como dice la letra, nada ve tan fácil, pero sé que los dos estaremos juntos.`,
     },
     {
-      message: `ola Vic felí cumple
-no interactúamos mucho realmente, pero sos un tipazo FNDASJ
-pasalo genial en tu día, disfrutáaa!!!!
-
--cereal`,
-      image: "",
-      video: "assets/video/cereal.mp4",
-    },
-    {
-      message: `k los kumpla felis k tenga cuidado de no kedarse pelado k ya esta mayor
-
--manguito`,
-      image: "",
-      video: "",
-    },
-    {
-      message: `Que onda vic espero que pases un muy buen feliz cumple, que la pases muy bien con tus seres queridos: amigos, familia, etcetera. Aunque no somos amigos muy cercanos yo te considero como una persona que aprecio muchisimo, eres graciosisimo, amable y increible. Gracias por las cosas que has hecho por mi de verdad agradezco mucho los pequeños detalles ya que son los que hacen la gran diferencia. Tienes muchisimo potencial para muchisimas cosas y ojala poder verte lograr todo lo que te propongas ya que estaré ahí para apoyarte en lo que necesites al igual que todos tus amigos.
-
-Espero que durante los proximos meses podamos seguir desarrollando nuestra amistad y, si la vida nos concede una alegría, ver juntos al Barça campeon de la liga y de Europa. ANULO MUFA.
-
-Pasala lindo, sé feliz. Visca Barça, visca Catalunya i feliç aniversari.
-
-- Te quiere, Stellar 💙 🪐`,
-      image: "",
-      video: "",
-    },
-    {
-      message: `WEEEEEEEEEEEEENA PO! FELIZ CUMPLEAÑOS A MI BARCELONISTA FAVORITO! no es que conozca a muchos en verdad, de hecho eres de los pocos amigos que les gusta el futbol pero hey entre todos eres mi favorito (y que bien que no saliste madridista pq si no te insultaria a cada rato)
-Espero la estes pasando bien vic c: sabes que eres una persona muy importante en el grupo y aunque aveces te queramos sacar las greñas y tirar de una ventana una 67 veces al dia sigues siendo muy importante para nosotros 
-Las regañadas que te pegamos no son pa joderte si no pa que no te nos agarren de pendejo (que seamos todos en el grupo no significa que los demas se pueda aprovechar de eso)
-Tu pasion y tus ganas de hacer proyectos se notan bastante cabron y de verdad me da gusto tener a un amigo como tu, tienes unas ideas increibles y espero ese cerebro siga trabajando por mucho tiempo que en menos de lo que canta un gallo vas a tener una idea que va a reventar como no tienes idea, tienes mucho futuro pa no lo vayas a desperdiciar (y mas te vale que en unos meses te tendre que esclavizar para el papu.... quien dijo eso??)
-QUE LA PASES BIEN!
--Furret`,
-      image: "",
-      video: "",
-    },
-    {
-      message: `holi viiiiiic, FELIZ CUMPLEAÑOS CABRON, FELICIDADES POR OTRO AÑITO, esperó y lo pases super en tu dia y vengo a recordarte lo especial que eres para todos, real eres una muy buena persona y esperó te pasen puras cosas buenas ya este final de año y también en el próximo, gracias por todo al mejor DT, pero como que ya le toca jugar no? ya le tocará, en fin feliz cumpeaños vicsito, espero lo pases lindo con amigos o familia, te quiero mucho vic ❤️‍🩹
-
--rakko`,
-      image: "",
-      video: "",
-    },
-    {
-      message: `Hola Viiiiic mi tocayo, esto lo escribí recién despertado que loco eh, vengo a felicitarte seré breve, espero tengas un increíble día, tan increíble como la persona que eres, uno de mis amigos que valoro y quiero más, si bien fue breve, fue divertido ayudarte en tus proyectos, lo haría mil veces, y ayudarte en lo que sea siempre, eres genial y me alegra saber que mínimo de ámbito amoroso ya estás llendo mejor (ESPERO), ya te iba a agarrar a machetazos.
-Y nada más, que tengan un día bueno, que comas mucho pastel y te lo pases con tus seres queridos, besos en el siempre sucio
-
--logan`,
-      image: "",
-      video: "",
-    },
-    {
-      message: `HOLA VIIC Q TAL?? FELIZ CUMPLE, Espero que tengas un muy bonito día rodeado de tus seres queridos, ojalá que la pases super lindo en este día especial y te den muchos regalitos, te kiero mucho :33
--maichu`,
-      image: "",
-      video: "",
+      label: "Tercer regalo",
+      image: "assets/images/christmas/gift-svgrepo4.svg",
+      songTitle: "the cozy part",
+      artist: "JVKE, Forrest Frank",
+      audioSrc: "",
+      songUrl: "https://youtu.be/tovlU5g9Oxw?si=FK_w2MUKoTY1q8i5",
+      songLinkLabel: "Abrir canción en YouTube",
+      reason: `Y como es Navidad y creo que ese es el tema principal, tocaba mínimamente una canción navideña también. Y aunque ya te había dedicado una y este álbum me parece muy bonito, te quiero dedicar esta en específico. Y aunque casi nunca tuve la oportunidad de dedicarte sus canciones, o ya fue muy en el pasado, las canciones navideñas nunca tuve esa oportunidad de dedicárselas a alguien. Y esta va especialmente para ti. Los dos sabemos que nuestros países son lugares muy contados en los que nieva. Bueno, aquí directamente en Guatemala no nieva mucho y allá creo que hay uno que otro estado donde está nevando y no debería, ya deberíamos preocuparnos por eso. Pero claramente podemos decir que no es un ambiente 100% navideño. Lo único que destaca de este tiempo es el frío. Y quitando que a veces hace un sol tremendo y parece que la calle está hecha para asar huevos o cualquier comida que quieras hacer, lo que me hace recordar a la Navidad es tu calmado e increíble corazón. Esa parte cómoda y esa parte calentita de lo que es tu ser me hace querer seguir disfrutando de la Navidad. Y no importa el clima, no importa cómo estén los demás, no importa cómo es el ambiente, la única parte que necesito de esta experiencia eres tú. Tú me haces también recordar mucho la Navidad por el cariño y la alegría y lo que sientes al llegar a esta época.`,
     },
   ],
 
   // --------------------------------------------------------------------------
-  // 4. CAJA ESPECIAL (SCREAMER)
+  // 6. ESTRELLA DEL ÁRBOL (Se desbloquea al abrir todos los regalos)
   // --------------------------------------------------------------------------
-  screamer: {
-    name: "Regalo Especial",
-    lockedSubtitle: "Abre todas las cajitas primero",
-    unlockedSubtitle: "Desbloqueado ✦ Haz clic para abrir",
-    videoSrc: "assets/video/screamer.mp4",
-    volume: 1.0,
-    // Amplificación extra de volumen (Web Audio GainNode cuando está hosteada en HTTP/HTTPS)
-    volumeBoost: 3.5,
-    fallbackImage: "assets/images/intro.jpg",
+  star: {
+    label: "Estrella del árbol",
+    lockedHint: "Abre todos los regalos primero para desbloquear la estrella",
+    unlockedTag: "✦ Estrella",
+    songTitle: "Último detalle",
+    artist: "",
+    audioSrc: "",
+    songUrl: "",
+    songLinkLabel: "Abrir enlace",
+    reason: `¡Abriste todos los regalos!
+
+Este espacio queda listo para el mensaje o sorpresa final de la estrella cuando me compartas los detalles.`,
   },
 };
